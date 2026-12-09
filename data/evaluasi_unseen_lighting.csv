@@ -1,0 +1,3 @@
+Skenario,Cahaya_Latih,Cahaya_Uji_Unseen,Best_Epoch,MAE_Sebelum_All30,MAE_Sesudah_All30,Reduksi_All30_Pct,MAE_Sebelum_Unseen6,MAE_Sesudah_Unseen6,Reduksi_Unseen6_Pct,MAE_R_Unseen6,MAE_G_Unseen6,MAE_B_Unseen6
+Leave-Out Tengah (Interpolasi),Terang+Redup,Tengah,1455,39.77,10.12,74.55,39.08,12.47,68.10,12.55,11.19,13.66
+Leave-Out Redup (Ekstrapolasi),Terang+Tengah,Redup,868,63.13,20.29,67.86,61.85,14.14,77.14,15.20,15.67,11.54

@@ -1,0 +1,7 @@
+Target,Trial,Lighting,Target_R,Target_G,Target_B,Final_Rc,Final_Gc,Final_Bc,E_Init,E_Final,Reduction_Pct,Steps,Tot_M,Tot_K,Tot_B,Tot_Drops,Tot_Vol_ml,Toleransi_Tercapai,Status_Akhir
+Target 1: Jingga / Oranye (M2 K3),Percobaan 1 (Cahaya Tengah),Tengah,215,140,40,192.9,148.0,50.6,88.47,14.89,83.2,3,5,6,1,12,0.6,Ya,CONVERGED
+Target 1: Jingga / Oranye (M2 K3),Percobaan 2 (Cahaya Redup),Redup,215,140,40,200.2,158.1,49.9,83.35,14.65,82.4,3,4,6,0,10,0.5,Ya,CONVERGED
+Target 2: Hijau Botol (K3 B2),Percobaan 1 (Cahaya Tengah),Tengah,65,135,75,95.0,108.5,71.3,101.79,23.2,77.2,3,3,4,7,14,0.7,Belum,STOP_NO_FURTHER_DROP
+Target 2: Hijau Botol (K3 B2),Percobaan 2 (Cahaya Redup),Redup,65,135,75,102.3,112.4,70.4,97.41,25.29,74.0,3,3,4,7,14,0.7,Belum,STOP_NO_FURTHER_DROP
+Target 3: Ungu Indigo (M3 B3),Percobaan 1 (Cahaya Tengah),Tengah,120,60,110,123.0,103.8,74.0,95.61,32.79,65.7,3,7,3,4,14,0.7,Belum,STOP_NO_FURTHER_DROP
+Target 3: Ungu Indigo (M3 B3),Percobaan 2 (Cahaya Redup),Redup,120,60,110,124.1,110.8,88.3,93.11,32.01,65.6,3,7,2,4,13,0.65,Belum,STOP_NO_FURTHER_DROP

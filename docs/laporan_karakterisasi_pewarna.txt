@@ -1,16 +1,56 @@
 === HASIL KARAKTERISASI PENCAMPURAN PEWARNA (TOR TAHAP II) ===
-Model Pergeseran Respons Subtraktif:
-Kanal R: delta R = (+0.51 * dM) + (+1.57 * dK) + (-0.18 * dB) | Base=173.4
-Kanal G: delta G = (-1.78 * dM) + (-0.34 * dK) + (+7.12 * dB) | Base=161.6
-Kanal B: delta B = (+7.35 * dM) + (-1.49 * dK) + (+17.67 * dB) | Base=65.1
+Total campuran dianalisis: 30 resep (kondisi acuan Terang)
+Subset bersih (tanpa indikasi pergeseran ROI): 16 resep
+Sampel terindikasi anomali ROI / latar belakang: 14 resep
 
-Kaidah Subtraktif Fisis Terkonfirmasi:
-1. Penambahan Tetes Merah (M):
-   - Efek dominan: Mengurangi kanal Hijau (G) dan Biru (B) secara signifikan.
-   - Gradien G/drop: -1.78, Gradien B/drop: 7.35
-2. Penambahan Tetes Kuning (K):
-   - Efek dominan: Mengurangi kanal Biru (B) paling tajam (daya serap spektrum biru sangat kuat).
-   - Gradien B/drop: -1.49
-3. Penambahan Tetes Biru (B):
-   - Efek dominan: Mengurangi kanal Merah (R) dan Hijau (G).
-   - Gradien R/drop: -0.18, Gradien G/drop: 7.12
+1. RESPONS PEWARNA PRIMER MURNI (Pengukuran Langsung 1 -> 5 Tetes):
+   a) Merah (M1 -> M5):
+      - M1: R=189.81, G=115.88, B=43.43
+      - M5: R=174.64, G=83.58, B=37.01
+      - Gradien rata-rata per tetes: dR=-3.79, dG=-8.07, dB=-1.61
+      - Interpretasi fisis: Menyerap kanal Hijau (G) paling kuat, diikuti kanal Biru (B) dan sedikit Merah (R).
+
+   b) Kuning (K1 -> K5):
+      - K1: R=205.42, G=209.49, B=12.01
+      - K5: R=210.27, G=204.39, B=0.29
+      - Gradien rata-rata per tetes: dR=+1.21, dG=-1.28, dB=-2.93
+      - Interpretasi fisis: Daya serap spektrum Biru (B) sangat tinggi hingga kanal B turun drastis ke 12.01 (1 tetes) dan jenuh mendekati 0.29 (5 tetes), sementara R dan G tetap tinggi.
+
+   c) Biru (B1 -> B5):
+      - B1: R=77.91, G=120.71, B=139.70
+      - B5: R=80.22, G=86.89, B=86.56
+      - Gradien rata-rata per tetes: dR=+0.58, dG=-8.45, dB=-13.28
+      - Interpretasi fisis: Kanal Merah (R) langsung terserap sangat kuat sejak tetes pertama (~78), sedangkan penambahan lanjutan (B1->B5) menurunkan kanal G (-8.45/tetes) dan mempergelap B (-13.29/tetes).
+
+2. REGRESI LINEAR MULTIVARIAT — SUBSET BERSIH (n = 16 resep):
+   Kanal R: delta R = (-7.34 * dM) + (-1.30 * dK) + (-14.50 * dB) | Base=176.5
+   Kanal G: delta G = (-16.17 * dM) + (-3.40 * dK) + (-2.17 * dB) | Base=162.0
+   Kanal B: delta B = (-1.51 * dM) + (-8.00 * dK) + (+14.74 * dB) | Base=59.5
+
+3. REGRESI LINEAR MULTIVARIAT — SELURUH 30 RESEP (DILAPORKAN JUJUR SESUAI TOR §14):
+   Kanal R: delta R = (+0.51 * dM) + (+1.57 * dK) + (-0.18 * dB) | Base=173.4
+   Kanal G: delta G = (-1.78 * dM) + (-0.34 * dK) + (+7.12 * dB) | Base=161.6
+   Kanal B: delta B = (+7.35 * dM) + (-1.49 * dK) + (+17.67 * dB) | Base=65.1
+
+4. AUDIT KUALITAS DATA & KETERBATASAN PENGUKURAN (TOR §4.6 & §14):
+   Catatan penting: Regresi seluruh 30 resep menghasilkan beberapa gradien positif (mis. dB pada kanal G & B) yang secara fisis berlawanan dengan hukum absorpsi subtraktif. Audit data menunjukkan terdapat 14 sampel biner/tersier yang nilai RGB sampelnya hampir identik dengan kartu referensi abu-abu/latar belakang (indikasi pergeseran wadah terhadap ROI statis atau pantulan latar):
+  - K1 B5     (total 6 tetes): Sampel RGB=(206.5, 211.6, 149.5) vs Ref=(207.7, 212.4, 150.7) | Selisih rata-rata=1.1
+  - K2 B4     (total 6 tetes): Sampel RGB=(221.9, 227.6, 160.2) vs Ref=(218.7, 223.9, 154.3) | Selisih rata-rata=4.3
+  - K3 B3     (total 6 tetes): Sampel RGB=(216.4, 222.2, 155.3) vs Ref=(226.5, 230.8, 164.1) | Selisih rata-rata=9.1
+  - K4 B2     (total 6 tetes): Sampel RGB=(198.1, 205.8, 138.1) vs Ref=(212.7, 218.0, 151.1) | Selisih rata-rata=13.3
+  - K5 B1     (total 6 tetes): Sampel RGB=(207.4, 213.5, 149.6) vs Ref=(216.0, 221.0, 154.0) | Selisih rata-rata=6.8
+  - M1 B5     (total 6 tetes): Sampel RGB=(243.0, 246.8, 177.3) vs Ref=(246.9, 249.6, 188.8) | Selisih rata-rata=6.1
+  - M1 K1 B1  (total 3 tetes): Sampel RGB=(235.0, 240.1, 170.4) vs Ref=(241.5, 244.4, 174.9) | Selisih rata-rata=5.1
+  - M2 K2 B2  (total 6 tetes): Sampel RGB=(241.7, 245.1, 174.3) vs Ref=(247.8, 250.6, 177.1) | Selisih rata-rata=4.8
+  - M3 B3     (total 6 tetes): Sampel RGB=(198.7, 203.7, 146.0) vs Ref=(201.8, 205.5, 138.3) | Selisih rata-rata=4.2
+  - M3 K3     (total 6 tetes): Sampel RGB=(225.8, 222.0, 161.1) vs Ref=(237.4, 240.2, 172.9) | Selisih rata-rata=13.9
+  - M4 B2     (total 6 tetes): Sampel RGB=(199.8, 204.0, 142.7) vs Ref=(182.8, 187.5, 128.1) | Selisih rata-rata=16.0
+  - M4 K2     (total 6 tetes): Sampel RGB=(221.4, 211.7, 151.4) vs Ref=(235.2, 238.1, 170.3) | Selisih rata-rata=19.7
+  - M5 B1     (total 6 tetes): Sampel RGB=(189.0, 192.9, 134.6) vs Ref=(186.3, 191.7, 135.4) | Selisih rata-rata=1.6
+  - M5 K1     (total 6 tetes): Sampel RGB=(219.7, 217.6, 157.9) vs Ref=(226.1, 229.7, 160.1) | Selisih rata-rata=6.9
+
+   Anomali urutan intensitas pencahayaan (Redup > Tengah):
+  - M1 K4 B2: Terang Rs=74.1, Tengah Rs=49.4, Redup Rs=76.3
+
+   Kesimpulan desain untuk Tahap II:
+   Perancangan basis aturan Fuzzy Mamdani didasarkan pada karakteristik absorpsi subtraktif fisis yang terverifikasi pada sampel primer murni (M menyerap G&B, K menyerap B, B menyerap R&G) serta subset bersih, bukan pada koefisien regresi mentah yang terdistorsi anomali ROI.

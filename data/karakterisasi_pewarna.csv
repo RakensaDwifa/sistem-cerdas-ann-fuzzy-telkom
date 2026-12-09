@@ -1,0 +1,10 @@
+Metode,Pewarna,dR_per_tetes,dG_per_tetes,dB_per_tetes,Catatan
+Primer Murni (M1->M5),Merah (M),-3.79,-8.07,-1.61,Menyerap G paling kuat (-8.08/tetes) & B
+Primer Murni (K1->K5),Kuning (K),+1.21,-1.28,-2.93,Menyerap B hingga mendekati nol (12.01 -> 0.29)
+Primer Murni (B1->B5),Biru (B),+0.58,-8.45,-13.28,"R sudah terserap kuat sejak B1 (~78), G & B turun tajam"
+Regresi Subset Bersih (n=16),Merah (M),-7.34,-16.17,-1.51,Bebas sampel anomali ROI
+Regresi Subset Bersih (n=16),Kuning (K),-1.30,-3.40,-8.00,Bebas sampel anomali ROI
+Regresi Subset Bersih (n=16),Biru (B),-14.50,-2.17,+14.74,Bebas sampel anomali ROI
+Regresi Seluruh Dataset (n=30),Merah (M),+0.51,-1.78,+7.35,Terdistorsi anomali ROI biner/tersier
+Regresi Seluruh Dataset (n=30),Kuning (K),+1.57,-0.34,-1.49,Terdistorsi anomali ROI biner/tersier
+Regresi Seluruh Dataset (n=30),Biru (B),-0.18,+7.12,+17.67,Terdistorsi anomali ROI biner/tersier

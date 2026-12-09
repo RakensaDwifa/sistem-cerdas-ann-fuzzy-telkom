@@ -3,179 +3,156 @@
 [![Telkom University](https://img.shields.io/badge/Telkom%20University-FTE%20%7C%20S1%20Teknik%20Fisika-B01C2E.svg)](https://telkomuniversity.ac.id/)
 [![Course](https://img.shields.io/badge/Mata%20Kuliah-Sistem%20Cerdas%202026-0F172A.svg)]()
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x%20MLP-EE4C2C.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Fuzzy Logic](https://img.shields.io/badge/Fuzzy%20Logic-Mamdani%20MIMO-2563EB.svg)]()
-[![Error Reduction](https://img.shields.io/badge/MAE%20Reduction-66.4%25-16A34A.svg)]()
+[![Fuzzy Logic](https://img.shields.io/badge/Fuzzy%20Logic-Mamdani%2019%20Rules-2563EB.svg)]()
+[![Error Reduction](https://img.shields.io/badge/MAE%20Reduction-68.3%25-16A34A.svg)]()
 
 > **Tugas Besar Mata Kuliah Sistem Cerdas 2026**  
-> **Fakultas Teknik Elektro — Program Studi S1 Teknik Fisika**  
-> **Telkom University**  
-> **Tim Dosen Pengampu & Penguji:** CMI, DDW, AQR  
+> **Fakultas Teknik Elektro — Program Studi S1 Teknik Fisika — Telkom University**  
+> **Tim Dosen Pengampu & Penguji:** CMI, DDW, AQR
 
 ---
 
-## 📌 Ringkasan Eksekutif Proyek
+## Ringkasan Eksekutif Proyek
 
-Proyek rekayasa ini mengembangkan sistem optik cerdas untuk mengatasi distorsi pencahayaan eksternal pada pengukuran warna cairan berbasis kamera smartphone. Sistem bekerja dalam dua tahap terpadu sesuai standar **Term of Reference (TOR) Sistem Cerdas 2026**:
+Proyek ini mengembangkan sistem optik cerdas untuk mengatasi distorsi pencahayaan eksternal pada pengukuran warna cairan berbasis kamera smartphone, lalu mengintegrasikannya dengan kontroler pencampuran pewarna *closed-loop* sesuai **Term of Reference (TOR) Sistem Cerdas 2026**:
 
-1. **Tahap I (CPMK-2):** Koreksi non-linier nilai digital RGB menggunakan **Artificial Neural Network (PyTorch Multi-Layer Perceptron)** dibantu kartu referensi abu-abu netral 18% ($L^*=50$). Berhasil menurunkan rata-rata error MAE sebesar **66.4%** pada data uji *unseen*.
-2. **Tahap II (CPMK-3):** Kontrol pencampuran warna loop tertutup (*closed-loop*) menggunakan **Fuzzy Logic Controller (Mamdani 3-Input 3-Output)** untuk merekomendasikan penambahan volume tetes larutan stok Merah (M), Kuning (K), dan Biru (B) hingga mencapai warna target.
-
----
-
-## 🏗️ Arsitektur Sistem Terintegrasi
-
-$$\text{Wadah Sampel Fisik} \xrightarrow{\text{Kamera Smartphone}} \text{Citra Digital} \xrightarrow{\text{Ekstraksi ROI Spasial}} \begin{bmatrix} R_s \\ G_s \\ B_s \\ R_{ref} \\ G_{ref} \\ B_{ref} \end{bmatrix} \xrightarrow{\text{PyTorch ANN}} \begin{bmatrix} R_c \\ G_c \\ B_c \end{bmatrix} \xrightarrow{e = Target - Corrected} \begin{bmatrix} e_R \\ e_G \\ e_B \end{bmatrix} \xrightarrow{\text{Fuzzy Mamdani}} \begin{bmatrix} \Delta V_M \\ \Delta V_K \\ \Delta V_B \end{bmatrix}$$
+1. **Tahap I (CPMK-2 — ANN Koreksi RGB):** Pemodelan koreksi non-linier menggunakan **PyTorch Multi-Layer Perceptron (`6 → 32 → 16 → 3`)** dengan masukan kartu referensi abu-abu netral 18% ($L^*=50$) dan *zero-leakage group split* **20/4/6** (Train / Validation / Unseen Test). Berhasil menurunkan MAE data uji *unseen* sebesar **68.3%** (`33.64 → 10.67`), serta menurunkan MAE pada uji **kondisi pencahayaan *unseen*** sebesar **68.1%** (*Leave-Out Tengah*) dan **77.1%** (*Leave-Out Redup*).
+2. **Tahap II (CPMK-3 — Fuzzy Logic Mamdani & Integrasi Closed-Loop):** Karakterisasi respons subtraktif pewarna Merah (M), Kuning (K), dan Biru (B) beserta audit kualitas data secara transparan, dilanjutkan perancangan **Kontroler Fuzzy Mamdani 3-Input 3-Output (19 aturan, defuzzifikasi Centroid, pelacakan aturan aktif, batas 5 tetes/langkah, batas total 25 tetes / 1.25 ml, maks 6 langkah)**. Pengujian *closed-loop* pada **3 warna target × 2 kondisi pencahayaan (`Tengah` & `Redup`) = 6 percobaan simulasi komputasi** menghasilkan konvergensi toleransi $E_{RGB} \le 15.0$ pada Target Oranye di kedua pencahayaan dalam 3 langkah (`14.89` & `14.65`), serta penghentian aman berbasis aturan pengaman *overshoot* pada Target Hijau (`23.20–25.29`) dan Ungu (`32.01–32.79`).
 
 ---
 
-## 📊 Dataset & Metodologi Eksperimen (Tahap I)
+## Arsitektur Sistem Terintegrasi
 
-### 1. Karakteristik Pengumpulan Data
-* **Pelarut Konstan:** 100 ml air bersih per sampel (dikalibrasi spuit 50 ml $\times$ 2).
-* **Penakaran Tetes:** Botol tetes diposisikan vertikal (90°) untuk menjamin ukuran droplet seragam ($\sim 0.05\text{ ml/tetes}$).
-* **30 Resep Campuran:** 6 primer monokromatik, 15 biner (M+K, K+B, M+B), dan 9 tersier (M+K+B).
-* **3 Kondisi Pencahayaan:** Terang (acuan ground truth 5500K), Tengah (suhu warna hangat), dan Redup ($\sim 40\%$ fluks cahaya). Total **90 citra**.
-* **Kamera Smartphone Pro Mode:** ISO 400, White Balance 5500K, Shutter Speed 1/8s, Manual Focus, serta nonaktif Auto-HDR & Scene Enhancer.
-
-### 2. Kepatuhan Zero-Leakage Group Split
-Untuk menjamin model mengekstrak relasi fisis murni tanpa hafalan citra (*instance memorization*), pembagian data dilakukan berbasis ID campuran:
-* **Train Split (80%):** 24 campuran $\times$ 3 kondisi cahaya = **72 sampel**.
-* **Test Split Unseen (20%):** 6 campuran independen $\times$ 3 kondisi cahaya = **18 sampel** (`B5`, `M3 K3`, `K2 B4`, `M2 B4`, `M1 K1 B3`, `M4 K2 B1`).
+$$\text{Wadah Sampel + Kartu 18\%} \xrightarrow{\text{Kamera Pro Mode}} \text{ROI Spasial} \begin{bmatrix} R_s, G_s, B_s \\ R_{ref}, G_{ref}, B_{ref} \end{bmatrix} \xrightarrow{\text{PyTorch ANN}} \begin{bmatrix} R_c \\ G_c \\ B_c \end{bmatrix} \xrightarrow{e = T - C} \begin{bmatrix} e_R \\ e_G \\ e_B \end{bmatrix} \xrightarrow{\text{Fuzzy Mamdani (19 Aturan)}} \begin{bmatrix} \Delta V_M \\ \Delta V_K \\ \Delta V_B \end{bmatrix}$$
 
 ---
 
-## 🧠 Pemodelan PyTorch Artificial Neural Network
+## Hasil Utama Tahap I (ANN — CPMK-2)
 
-Formulasi pemetaan masukan ke keluaran sesuai TOR Bagian 6:
-$$[R_c, G_c, B_c] = f_{\text{ANN}}(R_s, G_s, B_s, R_{ref}, G_{ref}, B_{ref})$$
+### 1. Perbandingan Konfigurasi (Zero-Leakage Group Split 20/4/6)
 
-### Komparasi Arsitektur Model
+| Konfigurasi Model | Best Val Epoch | Val MAE | MAE R | MAE G | MAE B | Mean MAE | Penurunan Error |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Sebelum Koreksi (Baseline) | - | - | 36.27 | 36.02 | 28.63 | 33.64 | 0.0% |
+| Model 1 (1 Hidden Layer: 16, 163 param) | 1500 | 14.08 | 11.64 | 12.27 | 9.63 | 11.18 | 66.8% |
+| **Model 2 (2 Hidden Layer: 32-16, 803 param) — Champion** | **1267** | **10.73** | **10.11** | **11.29** | **10.63** | **10.67** | **68.3%** |
 
-| Parameter / Konfigurasi | Model 1 (Single Hidden Layer) | Model 2 (Two Hidden Layers) — **Champion** |
-| :--- | :---: | :---: |
-| **Topologi Jaringan** | Input(6) $\rightarrow$ Linear(16) $\rightarrow$ ReLU $\rightarrow$ Linear(3) | Input(6) $\rightarrow$ Linear(32) $\rightarrow$ ReLU $\rightarrow$ Linear(16) $\rightarrow$ ReLU $\rightarrow$ Linear(3) |
-| **Jumlah Parameter Terbobot** | 163 parameter | **803 parameter** |
-| **Optimizer & Loss** | Adam ($\text{lr}=0.005$), MSE Loss | Adam ($\text{lr}=0.005$), MSE Loss |
-| **Durasi Epoch** | 1500 Epochs | 1500 Epochs |
-| **MAE Red (Data Uji Unseen)** | 11.84 | **11.52** |
-| **MAE Green (Data Uji Unseen)** | 12.46 | **11.59** |
-| **MAE Blue (Data Uji Unseen)** | 9.99 | **10.80** |
-| **Rata-rata MAE Akhir** | 11.43 | **11.30** |
-| **Persentase Reduksi Error** | 66.0% | **66.4%** |
+*Catatan Transparansi (`TOR §11`):* Pada 6 sampel kondisi pencahayaan acuan `Terang` (error awal `0.00`), koreksi ANN memunculkan residu aproksimasi `2.57–27.72`, yang seluruhnya tercatat pada `data/prediksi_data_uji_ann.csv`.
 
-*Catatan: MAE sebelum koreksi pada data uji adalah **33.64**.*
+### 2. Generalisasi pada Pencahayaan Tidak Dilatih (*Unseen Lighting*, `TOR §4.3 & §8`)
+
+| Skenario *Leave-One-Lighting-Out* | Cahaya Latih | Cahaya Uji (*Unseen*) | MAE Sebelum (Unseen-6) | MAE Sesudah (Unseen-6) | Reduksi Error |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Leave-Out Tengah (Interpolasi)** | Terang + Redup | Tengah | 39.08 | **12.47** | **68.1%** |
+| **Leave-Out Redup (Ekstrapolasi)** | Terang + Tengah | Redup | 61.85 | **14.14** | **77.1%** |
 
 ---
 
-## 🎛️ Perancangan Kontroler Fuzzy Logic Mamdani (Tahap II)
+## Hasil Utama Tahap II (Fuzzy Mamdani & Closed-Loop — CPMK-3)
 
-Kontroler dirancang berdasarkan hukum penyerapan optik subtraktif (*subtractive dye absorption physics*):
-* Menambah zat pewarna **hanya menyerap cahaya** (mengurangi nilai digital RGB, tidak dapat menambah kecerahan).
-* **Tetes Merah (M)** menyerap kanal Green (G) & Blue (B).
-* **Tetes Kuning (K)** menyerap kanal Blue (B) secara dominan.
-* **Tetes Biru (B)** menyerap kanal Red (R) & Green (G).
+### 1. Karakterisasi Pewarna & Audit Kualitas Data
+- **Merah (`M1 → M5`):** Menyerap kanal Hijau paling kuat (`-8.07/tetes` primer; `-16.17/tetes` subset bersih).
+- **Kuning (`K1 → K5`):** Menyerap kanal Biru hingga jenuh (`12.01 → 0.29`; `-8.00/tetes` subset bersih).
+- **Biru (`B1 → B5`):** Menyerap kanal Merah drastis sejak tetes pertama (`-14.50/tetes` subset bersih) serta menekan G (`-8.45/tetes`) dan B (`-13.28/tetes`).
+- **Audit Jujur (`TOR §14`):** Ditemukan 14 sampel biner/tersier dengan RGB sampel mirip kartu referensi (indikasi pergeseran ROI) dan 1 anomali urutan iluminansi (`M1 K4 B2`). Detail lengkap tercatat pada `docs/laporan_karakterisasi_pewarna.txt`.
 
-### Konfigurasi Variabel & Himpunan Fuzzy
-* **3 Masukan Error:** $e_R = R_t - R_c$, $e_G = G_t - G_c$, $e_B = B_t - B_c$ (Semesta: $[-120, 120]$)
-  * `LN` (Large Negative), `SN` (Small Negative), `Z` (Zero / On-Target), `P` (Positive / Over-saturated).
-* **3 Keluaran Tetes:** $\Delta V_M, \Delta V_K, \Delta V_B$ (Semesta: $[0, 5]$ tetes per langkah)
-  * `Z` (Zero), `S` (Small: 1 tetes), `M` (Medium: 2-3 tetes), `L` (Large: 4-5 tetes).
-* **Defuzzifikasi:** Centroid Method.
+### 2. Evaluasi Closed-Loop (3 Target × 2 Skenario Pencahayaan = 6 Uji Simulasi)
 
-### Hasil Pengujian Siklus Tertutup (Closed-Loop Convergence)
-Toleransi keberhasilan sistem diuji menggunakan metrik Euclidean RGB TOR Bagian 11:
-$$E_{RGB} = \sqrt{\frac{e_R^2 + e_G^2 + e_B^2}{3}} \le 15.0$$
+| Target Warna | Pencahayaan | E Awal | E Akhir | Reduksi | Langkah | Tetes (M, K, B) / Vol | Toleransi ($E_{RGB} \le 15$) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Target 1: Oranye (M2 K3)** | Tengah | 88.47 | **14.89** | **83.2%** | 3 | (5, 6, 1) / 0.60 ml | **Ya (Konvergen)** |
+| **Target 1: Oranye (M2 K3)** | Redup | 83.35 | **14.65** | **82.4%** | 3 | (4, 6, 0) / 0.50 ml | **Ya (Konvergen)** |
+| **Target 2: Hijau Botol (K3 B2)** | Tengah | 101.79 | 23.20 | 77.2% | 3 | (3, 4, 7) / 0.70 ml | Belum (Berhenti Aman) |
+| **Target 2: Hijau Botol (K3 B2)** | Redup | 97.41 | 25.29 | 74.0% | 3 | (3, 4, 7) / 0.70 ml | Belum (Berhenti Aman) |
+| **Target 3: Ungu Indigo (M3 B3)** | Tengah | 95.61 | 32.79 | 65.7% | 3 | (7, 3, 4) / 0.70 ml | Belum (Berhenti Aman) |
+| **Target 3: Ungu Indigo (M3 B3)** | Redup | 93.11 | 32.01 | 65.6% | 3 | (7, 2, 4) / 0.65 ml | Belum (Berhenti Aman) |
 
-* **Target 1: Oranye Jingga (M2 K3):** Error awal $142.65 \rightarrow \mathbf{29.67}$ (Reduksi 79.2%).
-* **Target 2: Hijau Botol (K3 B2):** Error awal $166.23 \rightarrow \mathbf{23.55}$ (Reduksi 85.8%).
-* **Target 3: Ungu Indigo (M3 B3):** Error awal $160.49 \rightarrow \mathbf{35.12}$ (Reduksi 78.1%).
-
-### Validasi Visual Swatch Warna (Target vs Awal vs Akhir)
-![Visual Color Matching Swatches](results/visual_color_matching_swatches.png)
+![Validasi Visual Swatch Warna](results/visual_color_matching_swatches.png)
 
 ---
 
-## 📁 Struktur Direktori Repositori
+## Daftar Perangkat & Bahan (`TOR §9.7 & §14`)
+- **Perangkat Keras:** 1 unit smartphone (*Pro Mode* terkunci: ISO 400, WB 5500K, Shutter 1/8s, Manual Focus, tanpa Auto-HDR/AI), tripod statis, lampu LED meja 5500K, alas putih polos, kartu abu-abu netral 18% ($L^*=50$).
+- **Bahan & Alat Ukur:** Gelas plastik transparan, spuit ukur 50 ml (untuk tepat 100 ml air bersih per sampel), larutan stok pewarna makanan Merah (M), Kuning (K), dan Biru (B) dalam botol tetes tegak 90° (`~0.05 ml/tetes`).
+- **Perangkat Lunak:** Python 3.10+ (`torch`, `numpy`, `scipy`, `scikit-fuzzy`, `opencv-python`, `matplotlib`, `python-pptx`, `python-docx`, `pywin32` untuk ekspor COM di Windows).
+
+---
+
+## Struktur Direktori Repositori
 
 ```text
-├── README.md                          # Dokumentasi utama proyek
-├── requirements.txt                  # Daftar pustaka dependensi Python
-├── .gitignore                        # File filter Git
-│
-├── src/                              # Modul kode sumber Python
-│   ├── train_ann.py                  # Pelatihan & evaluasi komparatif PyTorch ANN
-│   ├── characterize_mixing.py        # Pemodelan matriks respons subtraktif pewarna
-│   ├── fuzzy_controller.py           # Perancangan kontroler Fuzzy Mamdani (skfuzzy)
-│   ├── closed_loop_controller.py     # Engine closed-loop (Mode simulate & interactive)
-│   ├── generate_color_swatches.py    # Generator perbandingan swatch warna visual
-│   └── build_presentation.py         # Generator slide presentasi PPTX Dashboard Telkom
-│
-├── models/                           # Bobot model terlatih PyTorch
-│   └── model_ann_koreksi_terbaik.pt
-│
-├── data/                             # Dataset dan log evaluasi numerik
-│   ├── dataset_sistem_cerdas_90.csv
-│   ├── evaluasi_model_ann_mae.csv
-│   ├── prediksi_data_uji_ann.csv
-│   └── log_simulasi_closed_loop_fuzzy.csv
-│
-├── results/                          # Grafik visual & dokumentasi eksperimen
-│   ├── visual_color_matching_swatches.png
+├── README.md                                                      # Dokumentasi utama proyek
+├── requirements.txt                                               # Daftar dependensi Python
+├── src/
+│   ├── train_ann.py                                               # Pelatihan ANN 20/4/6 split + uji unseen lighting
+│   ├── characterize_mixing.py                                     # Karakterisasi pewarna + audit kualitas data
+│   ├── fuzzy_controller.py                                        # Kontroler Fuzzy Mamdani 19 aturan + pelacakan aturan aktif
+│   ├── closed_loop_controller.py                                  # Engine closed-loop (simulate 6 uji & interactive auto-log)
+│   ├── generate_color_swatches.py                                 # Generator swatch visual dinamis dari CSV
+│   ├── build_presentation.py                                      # Generator slide Tahap I (10 slide)
+│   ├── build_final_presentation.py                                # Generator slide Akhir Terintegrasi (12 slide)
+│   └── build_final_report.py                                      # Generator Laporan Akhir (.md, .docx, .pdf)
+├── models/
+│   └── model_ann_koreksi_terbaik.pt                               # Bobot PyTorch ANN Model 2 (best val epoch 1267)
+├── data/
+│   ├── dataset_sistem_cerdas_90.csv                               # Dataset 90 citra (30 campuran x 3 cahaya)
+│   ├── evaluasi_model_ann_mae.csv                                 # Benchmark MAE Model 1 vs Model 2
+│   ├── evaluasi_unseen_lighting.csv                               # Hasil uji Leave-One-Lighting-Out
+│   ├── prediksi_data_uji_ann.csv                                  # Rincian prediksi 18 sampel unseen (termasuk residu)
+│   ├── karakterisasi_pewarna.csv                                  # Tabel gradien karakterisasi primer, bersih & penuh
+│   ├── log_simulasi_closed_loop_fuzzy.csv                         # Log detail 6 percobaan + aturan Fuzzy aktif
+│   └── ringkasan_evaluasi_kontrol.csv                             # Ringkasan evaluasi 3 target x 2 cahaya
+├── results/
+│   ├── sample_setup_visual.png
 │   ├── grafik_loss_pelatihan_ann.png
+│   ├── grafik_evaluasi_unseen_lighting.png
 │   ├── karakterisasi_respon_pewarna.png
 │   ├── grafik_fungsi_keanggotaan_fuzzy.png
 │   ├── grafik_konvergensi_closed_loop.png
-│   └── sample_setup_visual.png
-│
-├── presentation/                     # Berkas presentasi sidang
-│   ├── Presentasi_Laporan_Tahap_1_Sistem_Cerdas_Telkom.pptx
-│   └── previews/                     # 10 Pratinjau gambar slide 1080p
-│
-└── docs/                             # Panduan acuan
-    ├── TOR_Sistem_Cerdas_2026.pdf
-    └── laporan_karakterisasi_pewarna.txt
+│   └── visual_color_matching_swatches.png
+├── presentation/
+│   ├── Presentasi_Laporan_Tahap_1_Sistem_Cerdas_Telkom.pptx       # Slide Tahap I (CPMK-2)
+│   ├── Presentasi_Akhir_Terintegrasi_Sistem_Cerdas_Telkom.pptx    # Slide Akhir Terintegrasi (CPMK-2 & 3)
+│   ├── previews/                                                  # Pratinjau PNG Tahap I
+│   └── previews_final/                                            # Pratinjau PNG Presentasi Akhir
+└── docs/
+    ├── TOR_Sistem_Cerdas_2026.pdf                                 # Dokumen acuan TOR
+    ├── laporan_karakterisasi_pewarna.txt                          # Laporan karakterisasi & audit anomali ROI
+    ├── Laporan_Akhir_Terintegrasi_Sistem_Cerdas_2026.md           # Laporan Akhir (Markdown)
+    ├── Laporan_Akhir_Terintegrasi_Sistem_Cerdas_2026.docx         # Laporan Akhir (Word siap edit/cetak)
+    └── Laporan_Akhir_Terintegrasi_Sistem_Cerdas_2026.pdf          # Laporan Akhir (PDF siap kumpul)
 ```
 
 ---
 
-## 🚀 Panduan Menjalankan Program
+## Panduan Menjalankan Program
 
-### 1. Kebutuhan Lingkungan & Instalasi
-Pastikan Python 3.10+ telah terinstal, lalu clone repositori dan pasang dependensi:
 ```bash
-git clone https://github.com/RakensaDwifa/sistem-cerdas-ann-fuzzy-telkom.git
-cd sistem-cerdas-ann-fuzzy-telkom
+# 1. Instal dependensi
 pip install -r requirements.txt
-```
 
-### 2. Menjalankan Pelatihan ANN (Tahap I)
-```bash
+# 2. Tahap I: Latih ANN, evaluasi MAE & unseen lighting
 python src/train_ann.py
-```
-*Melatih Model 1 dan Model 2, mengevaluasi MAE data unseen, menyimpan bobot ke `models/model_ann_koreksi_terbaik.pt`, dan membuat kurva konvergensi loss.*
 
-### 3. Menjalankan Karakterisasi, Fuzzy, dan Generator Swatch
-```bash
+# 3. Tahap II: Karakterisasi pewarna, plot Fuzzy MF, simulasi 6 uji & swatch visual
 python src/characterize_mixing.py
 python src/fuzzy_controller.py
+python src/closed_loop_controller.py --mode simulate
 python src/generate_color_swatches.py
-```
 
-### 4. Menjalankan Kontroler Closed-Loop Terintegrasi
-* **Mode Simulasi Cepat (Evaluasi Komputasi):**
-  ```bash
-  python src/closed_loop_controller.py --mode simulate
-  ```
-* **Mode Interaktif Laboratorium (Foto Riil Smartphone):**
-  ```bash
-  python src/closed_loop_controller.py --mode interactive
-  ```
+# 4. Mode Interaktif Laboratorium Fisik (auto-log ke data/log_eksperimen_fisik_closed_loop.csv)
+python src/closed_loop_controller.py --mode interactive
+
+# 5. Bangun ulang Slide Presentasi Akhir & Laporan Akhir (MD, DOCX, PDF)
+python src/build_final_presentation.py
+python src/build_final_report.py
+```
 
 ---
 
-## 👥 Tim Pengembang & Identitas Akademik
-* **Mahasiswa:** Rakensa Dwifa
-* **Program Studi:** S1 Teknik Fisika
-* **Fakultas:** Fakultas Teknik Elektro (FTE)
-* **Institusi:** Telkom University, Bandung, Indonesia
-* **Tahun Akademik:** 2026
+## Identitas Kelompok, Pembagian Peran & Etika (`TOR §7, §13, §14`)
+
+- **Anggota 1:** Rakensa Dwifa Noverdiastra (`101042330033`) — Kelas TF-47-02
+- **Anggota 2:** `[Nama Anggota 2]` (`[NIM Anggota 2]`)
+- **Anggota 3 (Opsional):** `[Nama Anggota 3]` (`[NIM Anggota 3]`)
+- **Pernyataan Etika & Penggunaan AI Generatif:** Seluruh data dataset, anomali ROI, kasus residu kondisi `Terang`, serta percobaan yang belum mencapai toleransi dilaporkan jujur tanpa rekayasa. AI generatif digunakan sebagai asisten penyusunan struktur kode Python, *debugging*, visualisasi grafik/slide, dan penyuntingan dokumen; perancangan eksperimen, pengumpulan data, verifikasi fisis, serta pertanggungjawaban penuh tetap dilakukan oleh mahasiswa.

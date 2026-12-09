@@ -1,122 +1,114 @@
+import csv
 import os
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+SUMMARY_CSV = os.path.join(BASE_DIR, 'data', 'ringkasan_evaluasi_kontrol.csv')
 SWATCH_OUTPUT_PATH = os.path.join(BASE_DIR, 'results', 'visual_color_matching_swatches.png')
 
+
 def rgb_to_norm(rgb):
-    return np.clip(np.array(rgb) / 255.0, 0.0, 1.0)
+    return np.clip(np.array(rgb, dtype=float) / 255.0, 0.0, 1.0)
+
 
 def generate_swatches():
-    # 3 Eksperimen Target
-    experiments = [
-        {
-            'name': 'Target 1: Jingga / Oranye (M2 K3)',
-            'target_rgb': (215, 140, 40),
-            'initial_rgb': (245, 245, 245),
-            'final_rgb': (164, 132, 43),
-            'e_init': 142.65,
-            'e_final': 29.67,
-            'reduction': '79.2%',
-            'drops': 'M=6, K=6, B=2 tetes',
-            'note': 'Subtraktif: Dominan Kuning menyerap Blue & Merah menyerap Green'
-        },
-        {
-            'name': 'Target 2: Hijau Botol (K3 B2)',
-            'target_rgb': (65, 135, 75),
-            'initial_rgb': (245, 245, 245),
-            'final_rgb': (77, 96, 72),
-            'e_init': 166.23,
-            'e_final': 23.55,
-            'reduction': '85.8%',
-            'drops': 'M=4, K=4, B=9 tetes',
-            'note': 'Subtraktif: Dominan Biru menyerap Red & Kuning menyerap Blue'
-        },
-        {
-            'name': 'Target 3: Ungu Indigo (M3 B3)',
-            'target_rgb': (120, 60, 110),
-            'initial_rgb': (245, 245, 245),
-            'final_rgb': (104, 86, 57),
-            'e_init': 160.49,
-            'e_final': 35.12,
-            'reduction': '78.1%',
-            'drops': 'M=10, K=4, B=5 tetes',
-            'note': 'Subtraktif: Dominan Merah menyerap Green & Biru menyerap Red'
-        }
-    ]
+    """Dynamically render visual color matching swatches directly from simulation summary CSV (no hardcoded values)."""
+    if not os.path.exists(SUMMARY_CSV):
+        raise FileNotFoundError(
+            f"Ringkasan evaluasi tidak ditemukan di {SUMMARY_CSV}. Jalankan 'python src/closed_loop_controller.py --mode simulate' terlebih dahulu."
+        )
 
-    fig, axes = plt.subplots(3, 1, figsize=(13, 9.5))
-    fig.patch.set_facecolor('#F8FAFC') # Soft executive background
+    rows = []
+    with open(SUMMARY_CSV, 'r', encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            rows.append(r)
 
-    for idx, (exp, ax) in enumerate(zip(experiments, axes)):
+    # Group by target (2 trials per target: Percobaan 1 Tengah & Percobaan 2 Redup)
+    targets = []
+    seen = {}
+    for r in rows:
+        t = r['Target']
+        if t not in seen:
+            seen[t] = []
+            targets.append(t)
+        seen[t].append(r)
+
+    fig, axes = plt.subplots(len(targets), 1, figsize=(14, 3.4 * len(targets)))
+    if len(targets) == 1:
+        axes = [axes]
+    fig.patch.set_facecolor('#F8FAFC')
+
+    for t_name, ax in zip(targets, axes):
+        trials = seen[t_name]
+        t_rgb = (int(trials[0]['Target_R']), int(trials[0]['Target_G']), int(trials[0]['Target_B']))
+
         ax.set_facecolor('#FFFFFF')
-        ax.set_xlim(0, 12)
-        ax.set_ylim(0, 3)
+        ax.set_xlim(0, 14)
+        ax.set_ylim(0, 3.2)
         ax.axis('off')
 
-        # Outer card container border
-        card = patches.FancyBboxPatch((0.1, 0.1), 11.8, 2.8, boxstyle="round,pad=0.1,rounding_size=0.2",
-                                      edgecolor='#CBD5E1', facecolor='#FFFFFF', linewidth=1.2)
+        card = patches.FancyBboxPatch(
+            (0.1, 0.1), 13.8, 3.0, boxstyle="round,pad=0.08,rounding_size=0.18",
+            edgecolor='#CBD5E1', facecolor='#FFFFFF', linewidth=1.2,
+        )
         ax.add_patch(card)
 
-        # Title of target
-        ax.text(0.4, 2.5, exp['name'], fontsize=13, fontweight='bold', color='#0F172A')
-        ax.text(0.4, 2.2, f"Total Konsumsi Tetes: {exp['drops']}  |  {exp['note']}", fontsize=10, color='#64748B')
+        ax.text(0.4, 2.7, t_name, fontsize=12.5, fontweight='bold', color='#0F172A')
+        ax.text(
+            0.4, 2.38,
+            f"Uji 1 (Tengah): M={trials[0]['Tot_M']}, K={trials[0]['Tot_K']}, B={trials[0]['Tot_B']} ({trials[0]['Tot_Vol_ml']} ml)   |   "
+            f"Uji 2 (Redup): M={trials[1]['Tot_M']}, K={trials[1]['Tot_K']}, B={trials[1]['Tot_B']} ({trials[1]['Tot_Vol_ml']} ml)",
+            fontsize=9.5, color='#475569',
+        )
 
-        # Box 1: Target Color
-        c_tgt = rgb_to_norm(exp['target_rgb'])
-        rect_tgt = patches.FancyBboxPatch((0.5, 0.4), 2.2, 1.5, boxstyle="round,pad=0.05,rounding_size=0.1",
-                                          edgecolor='#0F172A', facecolor=c_tgt, linewidth=1.5)
-        ax.add_patch(rect_tgt)
-        ax.text(1.6, 1.25, 'TARGET ACUAN', fontsize=10, fontweight='bold', color='#FFFFFF' if np.mean(c_tgt) < 0.6 else '#000000', ha='center')
-        ax.text(1.6, 0.7, f"RGB({exp['target_rgb'][0]}, {exp['target_rgb'][1]}, {exp['target_rgb'][2]})",
-                fontsize=9, fontweight='bold', color='#FFFFFF' if np.mean(c_tgt) < 0.6 else '#000000', ha='center')
+        # Swatch 1: Target Color
+        c_tgt = rgb_to_norm(t_rgb)
+        txt_tgt = '#FFFFFF' if np.mean(c_tgt) < 0.55 else '#0F172A'
+        ax.add_patch(patches.FancyBboxPatch((0.45, 0.35), 2.5, 1.75, boxstyle="round,pad=0.04,rounding_size=0.1", edgecolor='#0F172A', facecolor=c_tgt, linewidth=1.5))
+        ax.text(1.7, 1.48, 'TARGET ACUAN', fontsize=9.5, fontweight='bold', color=txt_tgt, ha='center')
+        ax.text(1.7, 0.95, f"RGB({t_rgb[0]}, {t_rgb[1]}, {t_rgb[2]})", fontsize=9, fontweight='bold', color=txt_tgt, ha='center')
 
-        # Arrow 1
-        ax.annotate('', xy=(3.3, 1.15), xytext=(2.9, 1.15),
-                    arrowprops=dict(facecolor='#94A3B8', edgecolor='#94A3B8', width=2, headwidth=7))
+        # Swatch 2: Initial Clear Water
+        init_rgb = (245, 245, 245)
+        ax.add_patch(patches.FancyBboxPatch((3.3, 0.35), 2.2, 1.75, boxstyle="round,pad=0.04,rounding_size=0.1", edgecolor='#CBD5E1', facecolor=rgb_to_norm(init_rgb), linewidth=1.2))
+        ax.text(4.4, 1.48, 'AIR AWAL', fontsize=9.5, fontweight='bold', color='#334155', ha='center')
+        ax.text(4.4, 1.05, 'RGB(245, 245, 245)', fontsize=8.5, color='#64748B', ha='center')
+        ax.text(4.4, 0.65, f"E0 = {trials[0]['E_Init']}", fontsize=8.5, fontweight='bold', color='#DC2626', ha='center')
 
-        # Box 2: Initial Water Color
-        c_init = rgb_to_norm(exp['initial_rgb'])
-        rect_init = patches.FancyBboxPatch((3.5, 0.4), 2.2, 1.5, boxstyle="round,pad=0.05,rounding_size=0.1",
-                                           edgecolor='#CBD5E1', facecolor=c_init, linewidth=1.2)
-        ax.add_patch(rect_init)
-        ax.text(4.6, 1.25, 'AIR AWAL (Step 0)', fontsize=10, fontweight='bold', color='#334155', ha='center')
-        ax.text(4.6, 0.9, f"RGB({exp['initial_rgb'][0]}, {exp['initial_rgb'][1]}, {exp['initial_rgb'][2]})",
-                fontsize=9, color='#64748B', ha='center')
-        ax.text(4.6, 0.6, f"Error E = {exp['e_init']:.1f}", fontsize=9, fontweight='bold', color='#DC2626', ha='center')
+        # Arrow
+        ax.annotate('', xy=(6.2, 1.22), xytext=(5.65, 1.22), arrowprops=dict(facecolor='#2563EB', edgecolor='#2563EB', width=2.5, headwidth=7))
 
-        # Arrow 2 (Fuzzy Control Action)
-        ax.annotate('', xy=(6.5, 1.15), xytext=(5.9, 1.15),
-                    arrowprops=dict(facecolor='#2563EB', edgecolor='#2563EB', width=3, headwidth=8))
-        ax.text(6.2, 1.45, 'Kontrol Fuzzy\n+ Koreksi ANN', fontsize=8.5, fontweight='bold', color='#2563EB', ha='center')
+        # Swatch 3 & 4: Trial 1 (Tengah) & Trial 2 (Redup) Final Results (Strictly Final Step!)
+        for idx, (tr, x_pos, lbl) in enumerate(zip(trials, [6.4, 10.1], ['UJI 1 (CAHAYA TENGAH)', 'UJI 2 (CAHAYA REDUP)'])):
+            f_rgb = (float(tr['Final_Rc']), float(tr['Final_Gc']), float(tr['Final_Bc']))
+            c_fin = rgb_to_norm(f_rgb)
+            txt_fin = '#FFFFFF' if np.mean(c_fin) < 0.55 else '#0F172A'
+            is_pass = tr['Toleransi_Tercapai'] == 'Ya'
+            border_c = '#16A34A' if is_pass else '#D97706'
+            badge_bg = '#DCFCE7' if is_pass else '#FEF3C7'
+            badge_fg = '#15803D' if is_pass else '#B45309'
 
-        # Box 3: Final Achieved Color
-        c_final = rgb_to_norm(exp['final_rgb'])
-        rect_final = patches.FancyBboxPatch((6.7, 0.4), 2.2, 1.5, boxstyle="round,pad=0.05,rounding_size=0.1",
-                                            edgecolor='#16A34A', facecolor=c_final, linewidth=2.0)
-        ax.add_patch(rect_final)
-        ax.text(7.8, 1.25, 'HASIL AKHIR', fontsize=10, fontweight='bold', color='#FFFFFF' if np.mean(c_final) < 0.6 else '#000000', ha='center')
-        ax.text(7.8, 0.9, f"RGB({exp['final_rgb'][0]}, {exp['final_rgb'][1]}, {exp['final_rgb'][2]})",
-                fontsize=9, fontweight='bold', color='#FFFFFF' if np.mean(c_final) < 0.6 else '#000000', ha='center')
-        ax.text(7.8, 0.6, f"Error E = {exp['e_final']:.1f}", fontsize=9, fontweight='bold', color='#16A34A' if np.mean(c_final) < 0.6 else '#15803D', ha='center')
+            ax.add_patch(patches.FancyBboxPatch((x_pos, 0.35), 3.4, 1.75, boxstyle="round,pad=0.04,rounding_size=0.1", edgecolor=border_c, facecolor=c_fin, linewidth=2.0))
+            ax.text(x_pos + 1.7, 1.78, lbl, fontsize=8.5, fontweight='bold', color=txt_fin, ha='center')
+            ax.text(x_pos + 1.7, 1.38, f"RGB({f_rgb[0]:.0f}, {f_rgb[1]:.0f}, {f_rgb[2]:.0f})", fontsize=9, fontweight='bold', color=txt_fin, ha='center')
+            ax.text(
+                x_pos + 1.7, 0.85,
+                f"E_akhir = {tr['E_Final']} (-{tr['Reduction_Pct']}%) | {tr['Steps']} step",
+                fontsize=8.5, fontweight='bold', color=badge_fg, ha='center',
+                bbox=dict(boxstyle='round,pad=0.25', facecolor=badge_bg, edgecolor=border_c, linewidth=0.8),
+            )
 
-        # Stat Callout Badge on Right
-        badge_box = patches.FancyBboxPatch((9.2, 0.4), 2.5, 1.5, boxstyle="round,pad=0.05,rounding_size=0.1",
-                                           edgecolor='#86EFAC', facecolor='#F0FDF4', linewidth=1.2)
-        ax.add_patch(badge_box)
-        ax.text(10.45, 1.4, f"Reduksi Error: {exp['reduction']}", fontsize=11, fontweight='bold', color='#15803D', ha='center')
-        ax.text(10.45, 1.0, f"Error Awal : {exp['e_init']:.1f}", fontsize=9, color='#475569', ha='center')
-        ax.text(10.45, 0.7, f"Error Akhir: {exp['e_final']:.1f}", fontsize=9.5, fontweight='bold', color='#0F172A', ha='center')
-
-    fig.suptitle('Validasi Visual Pencocokan Warna: Komparasi Swatch Closed-Loop Fuzzy Logic',
-                 fontsize=15, fontweight='bold', color='#0F172A', y=0.98)
+    fig.suptitle(
+        'Validasi Visual Pencocokan Warna Closed-Loop ANN + Fuzzy (3 Target × 2 Skenario Cahaya — Data Dinamis dari CSV)',
+        fontsize=13.5, fontweight='bold', color='#0F172A', y=0.98,
+    )
     plt.tight_layout()
     plt.savefig(SWATCH_OUTPUT_PATH, dpi=300, bbox_inches='tight')
     plt.close()
     print(f"Visual color swatch successfully saved to: {SWATCH_OUTPUT_PATH}")
+
 
 if __name__ == '__main__':
     generate_swatches()
